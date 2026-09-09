@@ -609,7 +609,9 @@ export function generateGuestReceiptPDF(
   drawValue(
     doc,
     value(
-      transfer.partner || "Direct"
+      transfer.partnerId
+        ? transfer.partner || "Partner"
+        : "Direct"
     ),
     margin,
     y + 5,

@@ -248,8 +248,9 @@ export default function RecentTransfers({
                         <td className="px-6 py-4">
 
                           <div className="font-semibold text-slate-900">
-                            {transfer.partner ||
-                              "Partner"}
+                            {transfer.partnerId
+                              ? transfer.partner || "Partner"
+                              : "Direct"}
                           </div>
 
                           <div className="mt-1 text-xs text-yellow-700">
@@ -423,9 +424,9 @@ export default function RecentTransfers({
 
                         <td className="px-6 py-4">
 
-                          {transfer.partner ? (
+                          {transfer.partnerId ? (
                             <span className="font-medium">
-                              {transfer.partner}
+                              {transfer.partner || "Partner"}
                             </span>
                           ) : (
                             <span className="text-slate-400">
@@ -555,8 +556,9 @@ export default function RecentTransfers({
                   <Detail
                     label="Partner"
                     value={
-                      selectedTransfer.partner ||
-                      "Direct"
+                      selectedTransfer.partnerId
+                        ? selectedTransfer.partner || "Partner"
+                        : "Direct"
                     }
                   />
 

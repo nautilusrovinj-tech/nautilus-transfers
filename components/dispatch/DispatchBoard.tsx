@@ -246,8 +246,9 @@ export default function DispatchBoard({
                         <td className="px-6 py-4">
 
                           <div className="font-semibold text-slate-900">
-                            {transfer.partner ||
-                              "Partner"}
+                            {transfer.partnerId
+                              ? transfer.partner || "Partner"
+                              : "Direct"}
                           </div>
 
                           <div className="mt-1 text-xs font-semibold text-yellow-700">
@@ -447,8 +448,9 @@ export default function DispatchBoard({
                   <Detail
                     label="Partner"
                     value={
-                      selectedRequest.partner ||
-                      "Partner"
+                      selectedRequest.partnerId
+                        ? selectedRequest.partner || "Partner"
+                        : "Direct"
                     }
                   />
 

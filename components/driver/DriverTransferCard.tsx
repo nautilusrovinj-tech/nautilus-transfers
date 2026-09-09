@@ -342,7 +342,9 @@ export default function DriverTransferCard({
               </p>
 
               <p className="mt-1 font-semibold text-slate-900">
-                {transfer.partner || "Direct"}
+                {transfer.partnerId
+                  ? transfer.partner || "Partner"
+                  : "Direct"}
               </p>
 
             </div>
