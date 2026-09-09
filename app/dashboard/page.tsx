@@ -33,13 +33,22 @@ export default function DashboardPage() {
     );
   }
 
+  /*
+   * Dashboard statistics are based only on
+   * transfers operated by Nautilus drivers.
+   */
+  const nautilusTransfers =
+    transfers.filter(
+      (t) => t.isNautilusDriver
+    );
+
   const today =
     new Date()
       .toISOString()
       .split("T")[0];
 
   const todayTransfers =
-    transfers.filter(
+    nautilusTransfers.filter(
       (t) => t.date === today
     );
 
@@ -73,7 +82,7 @@ export default function DashboardPage() {
         />
 
         <OperationsOverview
-          transfers={transfers}
+          transfers={nautilusTransfers}
         />
 
         <DispatchStats
@@ -115,7 +124,7 @@ export default function DashboardPage() {
         </div>
 
         <RecentTransfers
-          transfers={transfers}
+          transfers={nautilusTransfers}
         />
 
         <PriceList />

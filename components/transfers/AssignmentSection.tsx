@@ -127,6 +127,22 @@ export default function AssignmentSection({
               ))}
           </select>
 
+          <label className="flex items-center gap-2 text-sm text-slate-700">
+            <input
+              type="checkbox"
+              checked={transfer.isNautilusDriver}
+              onChange={(e) =>
+                updateField(
+                  "isNautilusDriver",
+                  e.target.checked
+                )
+              }
+              className="h-4 w-4 rounded border-slate-300"
+            />
+
+            <span>Nautilus driver</span>
+          </label>
+
           <AvailabilityBadge
             available={driverAvailable}
             text="Driver unavailable"

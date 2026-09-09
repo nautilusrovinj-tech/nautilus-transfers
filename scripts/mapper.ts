@@ -203,6 +203,8 @@ export function mapTransfer(
     vehicle: row.vehicle,
     partner: row.partner,
 
+    isNautilusDriver: false,
+
     driverId: "",
     vehicleId: "",
     partnerId: "",

@@ -81,6 +81,10 @@ function mapTransfer(row: any): Transfer {
     partnerId:
       row.partner_id ?? "",
 
+    // Driver ownership
+    isNautilusDriver:
+      row.is_nautilus_driver ?? false,
+
     price:
       Number(row.price ?? 0),
 
@@ -207,6 +211,9 @@ function mapToDatabase(
 
     partner_id:
       transfer.partnerId,
+
+    is_nautilus_driver:
+      transfer.isNautilusDriver ?? false,
 
     price:
       transfer.price,

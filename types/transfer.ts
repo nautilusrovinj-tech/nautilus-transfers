@@ -55,6 +55,14 @@ export interface Transfer {
   vehicleId: string;
   partnerId: string;
 
+  /*
+   * Driver ownership
+   *
+   * true = transfer is operated by a Nautilus driver
+   * false = transfer is operated by an external driver
+   */
+  isNautilusDriver: boolean;
+
   price: number;
 
   paymentMethod: PaymentMethod;

@@ -51,6 +51,9 @@ export function createEmptyTransfer(): Transfer {
     vehicleId: "",
     partnerId: "",
 
+    // Driver ownership
+    isNautilusDriver: false,
+
     price: 0,
 
     paymentMethod: "Cash",
