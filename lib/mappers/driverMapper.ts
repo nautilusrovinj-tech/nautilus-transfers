@@ -16,6 +16,9 @@ export function mapDriver(row: any): Driver {
 
     active: row.active ?? true,
 
+    isNautilusDriver:
+      row.is_nautilus_driver ?? row.isNautilusDriver ?? false,
+
     baseLocation: row.base_location ?? row.baseLocation ?? "",
 
     maxPassengers:

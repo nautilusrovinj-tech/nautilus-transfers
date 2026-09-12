@@ -74,6 +74,23 @@ export default function DriverForm({
 
       </label>
 
+      <label className="col-span-2 flex items-center gap-2">
+
+        <input
+          type="checkbox"
+          checked={driver.isNautilusDriver}
+          onChange={(e) =>
+            update(
+              "isNautilusDriver",
+              e.target.checked
+            )
+          }
+        />
+
+        Nautilus Driver
+
+      </label>
+
     </div>
   );
 }

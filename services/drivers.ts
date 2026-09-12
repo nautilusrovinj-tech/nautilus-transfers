@@ -13,6 +13,9 @@ function mapDriver(row: any): Driver {
     role: row.role ?? "driver",
     active: row.active ?? true,
 
+    isNautilusDriver:
+      row.is_nautilus_driver ?? false,
+
     baseLocation:
       row.base_location ?? "",
 
@@ -37,6 +40,9 @@ function mapDriverToDatabase(
     languages: driver.languages,
     role: driver.role,
     active: driver.active,
+
+    is_nautilus_driver:
+      driver.isNautilusDriver,
 
     base_location:
       driver.baseLocation,

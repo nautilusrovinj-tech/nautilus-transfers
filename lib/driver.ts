@@ -16,6 +16,8 @@ export function createEmptyDriver(): Driver {
 
     active: true,
 
+    isNautilusDriver: false,
+
     baseLocation: "",
 
     maxPassengers: 4,

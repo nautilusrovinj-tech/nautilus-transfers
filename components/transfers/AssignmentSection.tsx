@@ -73,6 +73,15 @@ export default function AssignmentSection({
   function updateDriver(driverId: string) {
     updateField("driverId", driverId);
 
+    const selectedDriver = drivers.find(
+      (driver) => driver.id === driverId
+    );
+
+    updateField(
+      "isNautilusDriver",
+      selectedDriver?.isNautilusDriver ?? false
+    );
+
     if (driverId && transfer.vehicleId) {
       updateField("status", "Assigned");
     } else {
@@ -126,22 +135,6 @@ export default function AssignmentSection({
                 </option>
               ))}
           </select>
-
-          <label className="flex items-center gap-2 text-sm text-slate-700">
-            <input
-              type="checkbox"
-              checked={transfer.isNautilusDriver}
-              onChange={(e) =>
-                updateField(
-                  "isNautilusDriver",
-                  e.target.checked
-                )
-              }
-              className="h-4 w-4 rounded border-slate-300"
-            />
-
-            <span>Nautilus driver</span>
-          </label>
 
           <AvailabilityBadge
             available={driverAvailable}

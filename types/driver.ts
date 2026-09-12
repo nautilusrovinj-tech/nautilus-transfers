@@ -18,6 +18,8 @@ export interface Driver {
 
   active: boolean;
 
+  isNautilusDriver: boolean;
+
   baseLocation: string;
 
   maxPassengers: number;
