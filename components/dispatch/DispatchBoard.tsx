@@ -2,7 +2,6 @@
 
 import { useMemo, useState } from "react";
 
-import DispatchCard from "./DispatchCard";
 
 import { Transfer } from "@/types/transfer";
 import { updateTransferStatus } from "@/services/transfers";
@@ -21,14 +20,13 @@ interface Props {
     transferId: string,
     vehicleId: string
   ) => Promise<void>;
+  /** Renders the normal (non-request) transfers, e.g. as a run sheet. */
+  renderList: (transfers: Transfer[]) => React.ReactNode;
 }
 
 export default function DispatchBoard({
   transfers,
-  onEdit,
-  getDriverPhone,
-  onAssignDriver,
-  onAssignVehicle,
+  renderList,
 }: Props) {
   const [selectedRequest, setSelectedRequest] =
     useState<Transfer | null>(null);
@@ -158,17 +156,6 @@ export default function DispatchBoard({
     }
   }
 
-  if (
-    transfers.length === 0 &&
-    partnerRequests.length === 0
-  ) {
-    return (
-      <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center text-slate-500">
-        No transfers found.
-      </div>
-    );
-  }
-
   return (
     <>
       <div className="space-y-6">
@@ -178,9 +165,9 @@ export default function DispatchBoard({
         {/* ================================================= */}
 
         {partnerRequests.length > 0 && (
-          <div className="overflow-hidden rounded-2xl border border-yellow-200 bg-white shadow-sm">
+          <div className="overflow-hidden rounded-2xl border border-amber-300 bg-white">
 
-            <div className="flex items-center justify-between border-b border-yellow-200 bg-yellow-50 px-6 py-4">
+            <div className="flex items-center justify-between border-b border-amber-200 bg-attention-soft px-6 py-4">
 
               <div>
                 <h2 className="text-lg font-semibold text-slate-900">
@@ -192,7 +179,7 @@ export default function DispatchBoard({
                 </p>
               </div>
 
-              <span className="rounded-full bg-yellow-200 px-3 py-1 text-sm font-semibold text-yellow-800">
+              <span className="rounded-full bg-amber-200 px-3 py-1 text-sm font-semibold text-amber-900">
                 {partnerRequests.length}
               </span>
 
@@ -251,7 +238,7 @@ export default function DispatchBoard({
                               : "Direct"}
                           </div>
 
-                          <div className="mt-1 text-xs font-semibold text-yellow-700">
+                          <div className="mt-1 text-xs font-semibold text-amber-800">
                             NEW
                           </div>
 
@@ -343,36 +330,7 @@ export default function DispatchBoard({
         {/* NORMAL DISPATCH BOARD                            */}
         {/* ================================================= */}
 
-        {dispatchTransfers.length === 0 ? (
-          <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center text-slate-500">
-            No confirmed transfers for the selected period.
-          </div>
-        ) : (
-          <div className="grid gap-6 lg:grid-cols-2">
-
-            {dispatchTransfers.map(
-              (transfer) => (
-                <DispatchCard
-                  key={transfer.id}
-                  transfer={transfer}
-                  driverPhone={
-                    getDriverPhone?.(
-                      transfer.driverId
-                    ) ?? ""
-                  }
-                  onEdit={onEdit}
-                  onAssignDriver={
-                    onAssignDriver
-                  }
-                  onAssignVehicle={
-                    onAssignVehicle
-                  }
-                />
-              )
-            )}
-
-          </div>
-        )}
+        {renderList(dispatchTransfers)}
 
       </div>
 
@@ -411,7 +369,7 @@ export default function DispatchBoard({
 
                 <div className="mt-2">
 
-                  <span className="inline-flex rounded-full bg-yellow-100 px-3 py-1 text-xs font-semibold text-yellow-700">
+                  <span className="inline-flex rounded-full bg-yellow-100 px-3 py-1 text-xs font-semibold text-amber-800">
                     Waiting for confirmation
                   </span>
 
