@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { statusBadgeClass } from "@/lib/status";
 import { notFound } from "next/navigation";
 
 import { createClient } from "@/lib/supabase/server";
@@ -10,27 +11,8 @@ interface PageProps {
 }
 
 function getStatusClass(status: string) {
-  switch (status) {
-    case "Completed":
-      return "bg-green-100 text-green-700";
-
-    case "In Progress":
-      return "bg-orange-100 text-orange-700";
-
-    case "Assigned":
-      return "bg-blue-100 text-blue-700";
-
-    case "Confirmed":
-      return "bg-blue-100 text-blue-700";
-
-    case "Cancelled":
-      return "bg-red-100 text-red-700";
-
-    case "New":
-    default:
-      return "bg-slate-100 text-slate-700";
+    return statusBadgeClass(status);
   }
-}
 
 export default async function PartnerTransferDetailsPage({
   params,

@@ -1,56 +1,68 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
+
+import { createClient } from "@/lib/supabase/client";
+import { APP_TIME_ZONE } from "@/lib/dates";
+
+const TITLES: [string, string][] = [
+  ["/calendar/month", "Operations planner"],
+  ["/dashboard", "Dashboard"],
+  ["/dispatch", "Dispatch"],
+  ["/calendar", "Calendar"],
+  ["/transfers", "All transfers"],
+  ["/drivers", "Drivers"],
+  ["/vehicles", "Vehicles"],
+  ["/partners", "Partners"],
+  ["/reports", "Reports"],
+];
+
+const todayLabel = new Intl.DateTimeFormat("en-GB", {
+  timeZone: APP_TIME_ZONE,
+  weekday: "short",
+  day: "numeric",
+  month: "short",
+});
 
 export default function Header() {
   const pathname = usePathname();
+  const [email, setEmail] = useState<string | null>(null);
 
-  const titles: Record<string, string> = {
-    "/dashboard": "Dashboard",
-    "/dispatch": "Dispatch",
-    "/calendar": "Calendar",
-    "/calendar/month": "Operations Planner",
-    "/transfers": "Transfers",
-    "/drivers": "Drivers",
-    "/vehicles": "Vehicles",
-    "/partners": "Partners",
-    "/reports": "Reports",
-  };
+  useEffect(() => {
+    createClient()
+      .auth.getUser()
+      .then(({ data }) => setEmail(data.user?.email ?? null));
+  }, []);
 
-  const pageTitle =
-    Object.entries(titles).find(([route]) =>
-      pathname.startsWith(route)
-    )?.[1] ?? "Nautilus";
+  const section =
+    TITLES.find(([route]) => pathname.startsWith(route))?.[1] ??
+    "Nautilus";
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 w-full min-w-0 max-w-full items-center justify-between overflow-hidden border-b border-slate-200 bg-white px-4 sm:px-6">
-      {/* Left */}
-      <div className="min-w-0 flex-1 overflow-hidden">
-        <p className="truncate text-[10px] font-semibold uppercase tracking-wider text-slate-400 sm:text-xs">
-          Nautilus Transfers
-        </p>
-
-        <h1 className="truncate text-xl font-bold text-slate-900 sm:text-2xl">
-          {pageTitle}
-        </h1>
+    <header className="sticky top-0 z-30 hidden h-16 items-center justify-between border-b border-slate-200 bg-white/90 px-6 backdrop-blur lg:flex">
+      <div className="flex min-w-0 items-baseline gap-3">
+        <span className="truncate font-heading text-lg font-semibold text-slate-900">
+          {section}
+        </span>
+        <span className="text-sm text-slate-500">
+          {todayLabel.format(new Date())}
+        </span>
       </div>
 
-      {/* Right */}
-      <div className="ml-3 flex shrink-0 items-center gap-2 sm:gap-4">
-        <div className="hidden text-right md:block">
-          <p className="text-sm font-semibold text-slate-800">
-            Dispatcher
-          </p>
-
-          <p className="text-xs text-slate-500">
-            Welcome back
-          </p>
+      {email && (
+        <div className="flex items-center gap-3">
+          <span className="hidden text-sm text-slate-600 xl:block">
+            {email}
+          </span>
+          <div
+            aria-hidden="true"
+            className="flex h-9 w-9 items-center justify-center rounded-full bg-navy text-sm font-bold uppercase text-white"
+          >
+            {email[0]}
+          </div>
         </div>
-
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-900 text-sm font-bold text-white sm:h-10 sm:w-10">
-          N
-        </div>
-      </div>
+      )}
     </header>
   );
 }

@@ -230,7 +230,7 @@ export default function DriverPage() {
 {currentTransfer && (
   <div className="rounded-3xl border-2 border-blue-600 bg-blue-50/40 p-4 shadow-lg">
 
-    <div className="mb-4 rounded-xl bg-blue-700 py-3 text-center text-base font-bold tracking-wider text-white">
+    <div className="mb-4 rounded-xl bg-brand py-3 text-center text-base font-bold tracking-wider text-white">
       CURRENT TRANSFER
     </div>
 

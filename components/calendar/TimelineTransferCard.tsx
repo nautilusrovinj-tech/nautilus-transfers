@@ -288,7 +288,7 @@ export default function TimelineTransferCard({
                 "_blank"
               )
             }
-            className="col-span-2 rounded-xl bg-blue-600 py-3 font-medium text-white hover:bg-blue-700"
+            className="col-span-2 rounded-xl bg-brand py-3 font-medium text-white hover:bg-brand-hover"
           >
             Driver WhatsApp
           </button>

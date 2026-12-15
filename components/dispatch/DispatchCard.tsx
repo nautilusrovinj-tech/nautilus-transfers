@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import { statusBadgeClass } from "@/lib/status";
 import { googleMapsUrl } from "@/lib/helpers/maps";
 import {
   driverWhatsAppUrl,
@@ -70,25 +71,7 @@ export default function DispatchCard({
   function statusClass(
     status: Transfer["status"]
   ) {
-    switch (status) {
-      case "Completed":
-        return "bg-green-100 text-green-700";
-
-      case "Assigned":
-        return "bg-purple-100 text-purple-700";
-
-      case "Confirmed":
-        return "bg-blue-100 text-blue-700";
-
-      case "Cancelled":
-        return "bg-red-100 text-red-700";
-
-      case "In Progress":
-        return "bg-amber-100 text-amber-700";
-
-      default:
-        return "bg-slate-100 text-slate-700";
-    }
+    return statusBadgeClass(status);
   }
 
   function typeClass(
@@ -789,7 +772,7 @@ export default function DispatchCard({
             );
           }}
           disabled={!driverPhone}
-          className="rounded-lg bg-blue-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+          className="rounded-lg bg-brand px-3 py-2 text-xs font-semibold text-white transition hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-50"
         >
           Driver
         </button>

@@ -7,9 +7,9 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-sans);
-  --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-sans);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-heading: var(--font-space-grotesk), var(--font-inter), ui-sans-serif, sans-serif;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -48,15 +48,43 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
+/*
+ * Nautilus "harbour control room" palette.
+ * The app uses Tailwind's slate-* classes everywhere, so the slate scale
+ * is re-tuned here to navy-tinted neutrals: every page picks up the new
+ * look without touching each component.
+ */
+@theme {
+  --color-slate-50: #F8F9F7;
+  --color-slate-100: #F1F3EF;
+  --color-slate-200: #E3E6E0;
+  --color-slate-300: #CDD2CB;
+  --color-slate-400: #8E99A4;
+  --color-slate-500: #5E6B78;
+  --color-slate-600: #46535F;
+  --color-slate-700: #2F3D4B;
+  --color-slate-800: #16314D;
+  --color-slate-900: #0B1F33;
+  --color-slate-950: #06121F;
+
+  --color-navy: #0B1F33;
+  --color-navy-soft: #16314D;
+  --color-brand: #0E7C7B;
+  --color-brand-hover: #0A6665;
+  --color-brand-soft: #E3F1EF;
+  --color-attention: #B45309;
+  --color-attention-soft: #FFF4E0;
+}
+
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
+  --background: #F1F3EF;
+  --foreground: #0B1F33;
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.145 0 0);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
+  --primary: #0E7C7B;
+  --primary-foreground: #FFFFFF;
   --secondary: oklch(0.97 0 0);
   --secondary-foreground: oklch(0.205 0 0);
   --muted: oklch(0.97 0 0);
@@ -66,7 +94,7 @@
   --destructive: oklch(0.577 0.245 27.325);
   --border: oklch(0.922 0 0);
   --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
+  --ring: #0E7C7B;
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
@@ -126,5 +154,13 @@
   }
   html {
     @apply font-sans;
+  }
+  h1, h2, h3 {
+    font-family: var(--font-heading);
+    letter-spacing: -0.01em;
+  }
+  /* Times, prices and counts line up in columns */
+  .tabular, time, td, th {
+    font-variant-numeric: tabular-nums;
   }
 }

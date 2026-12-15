@@ -21,7 +21,7 @@ export default function AppLayout({
           <div className="flex min-w-0 flex-1 flex-col">
             <Header />
 
-            <main className="min-w-0 flex-1 overflow-x-hidden overflow-y-auto p-4 md:p-6 lg:p-8">
+            <main className="mx-auto w-full max-w-[1600px] min-w-0 flex-1 overflow-x-hidden p-4 md:p-6 lg:p-8">
               {children}
             </main>
           </div>

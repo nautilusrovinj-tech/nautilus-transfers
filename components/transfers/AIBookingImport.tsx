@@ -37,7 +37,7 @@ export default function AIBookingImport({
 
       <div className="mb-4 flex items-center gap-3">
 
-        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-600 text-xl text-white">
+        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-brand text-xl text-white">
           🤖
         </div>
 

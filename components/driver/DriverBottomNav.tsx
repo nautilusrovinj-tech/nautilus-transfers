@@ -40,7 +40,7 @@ export default function DriverBottomNav() {
               <div
                 className={`flex h-12 w-12 items-center justify-center rounded-2xl transition-all ${
                   active
-                    ? "bg-blue-600 text-white shadow-lg"
+                    ? "bg-brand text-white shadow-lg"
                     : "text-slate-500"
                 }`}
               >

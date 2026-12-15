@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 
+import { statusBadgeClass } from "@/lib/status";
 import { Transfer } from "@/types/transfer";
 import { updateTransferStatus } from "@/services/transfers";
 
@@ -146,28 +147,7 @@ export default function RecentTransfers({
   function getStatusClass(
     status: Transfer["status"]
   ) {
-    switch (status) {
-      case "New":
-        return "bg-yellow-100 text-yellow-700";
-
-      case "Confirmed":
-        return "bg-blue-100 text-blue-700";
-
-      case "Assigned":
-        return "bg-purple-100 text-purple-700";
-
-      case "In Progress":
-        return "bg-orange-100 text-orange-700";
-
-      case "Completed":
-        return "bg-green-100 text-green-700";
-
-      case "Cancelled":
-        return "bg-red-100 text-red-700";
-
-      default:
-        return "bg-slate-100 text-slate-700";
-    }
+    return statusBadgeClass(status);
   }
 
   return (

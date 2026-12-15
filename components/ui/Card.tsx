@@ -13,13 +13,13 @@ export default function Card({
 }: Props) {
   return (
     <section
-      className={`rounded-2xl border border-slate-200 bg-white shadow-sm transition-all ${className}`}
+      className={`rounded-2xl border border-slate-200 bg-white transition-all ${className}`}
     >
       {(title || subtitle) && (
         <div className="border-b border-slate-200 px-6 py-5">
 
           {title && (
-            <h2 className="text-xl font-bold text-slate-900">
+            <h2 className="font-heading text-lg font-semibold text-slate-900">
               {title}
             </h2>
           )}

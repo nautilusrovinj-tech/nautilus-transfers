@@ -277,7 +277,7 @@ export default function DriverTransferCard({
 
             <div className="flex flex-col items-center">
 
-              <div className="h-3 w-3 rounded-full bg-blue-600" />
+              <div className="h-3 w-3 rounded-full bg-brand" />
 
               <div className="my-2 h-16 w-0.5 bg-slate-300" />
 
@@ -730,7 +730,7 @@ export default function DriverTransferCard({
               type="button"
               disabled={saving}
               onClick={startTransfer}
-              className="w-full rounded-2xl bg-blue-600 py-5 text-lg font-bold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+              className="w-full rounded-2xl bg-brand py-5 text-lg font-bold text-white transition hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-50"
             >
               {saving
                 ? "Starting..."

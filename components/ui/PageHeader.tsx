@@ -12,16 +12,16 @@ export default function PageHeader({
   action,
 }: PageHeaderProps) {
   return (
-    <div className="flex flex-col gap-4 border-b border-slate-200 pb-6 md:flex-row md:items-center md:justify-between">
+    <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
 
       <div className="min-w-0">
 
-        <h1 className="text-3xl font-bold tracking-tight text-slate-900">
+        <h1 className="font-heading text-2xl font-bold tracking-tight text-slate-900 md:text-3xl">
           {title}
         </h1>
 
         {subtitle && (
-          <p className="mt-1 text-base text-slate-500">
+          <p className="mt-1 text-sm text-slate-500">
             {subtitle}
           </p>
         )}
