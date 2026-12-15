@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { requireDispatcher } from "@/lib/auth/server";
 import { Resend } from "resend";
 
 import { createClient } from "@/lib/supabase/server";
@@ -6,6 +7,9 @@ import { createClient } from "@/lib/supabase/server";
 const resend = new Resend(process.env.RESEND_API_KEY);
 
 export async function POST(request: NextRequest) {
+  const denied = await requireDispatcher();
+  if (denied) return denied;
+
   try {
     const body = await request.json();
 

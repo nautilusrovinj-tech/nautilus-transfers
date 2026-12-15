@@ -14,8 +14,9 @@ import { useTransfers } from "@/hooks/useTransfers";
 import { useLookups } from "@/hooks/useLookups";
 
 import { Transfer } from "@/types/transfer";
+import { toDateKey } from "@/lib/dates";
 
-const TODAY = new Date().toISOString().split("T")[0];
+const TODAY = toDateKey();
 
 export default function DispatchPage() {
   const {

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { requireDispatcher } from "@/lib/auth/server";
 
 import { createClient } from "@/lib/supabase/server";
 
@@ -133,6 +134,9 @@ function buildDriverDetails(
 export async function POST(
   request: NextRequest
 ) {
+  const denied = await requireDispatcher();
+  if (denied) return denied;
+
   try {
     const body = await request.json();
 

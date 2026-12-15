@@ -27,6 +27,7 @@ import { useTransfers } from "@/hooks/useTransfers";
 import { useLookups } from "@/hooks/useLookups";
 
 import { Transfer } from "@/types/transfer";
+import { toDateKey } from "@/lib/dates";
 
 function CalendarContent() {
   const {
@@ -46,9 +47,7 @@ function CalendarContent() {
 
   const initialDate =
     searchParams.get("date") ??
-    new Date()
-      .toISOString()
-      .split("T")[0];
+    toDateKey();
 
   const [date, setDate] =
     useState(initialDate);

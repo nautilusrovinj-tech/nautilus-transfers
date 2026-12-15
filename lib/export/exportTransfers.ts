@@ -1,6 +1,7 @@
 import * as XLSX from "xlsx";
 import { saveAs } from "file-saver";
 import { Transfer } from "@/types/transfer";
+import { toDateKey } from "@/lib/dates";
 
 export function exportTransfers(
   transfers: Transfer[],
@@ -47,6 +48,6 @@ export function exportTransfers(
 
   saveAs(
     file,
-    `${filename}_${new Date().toISOString().slice(0, 10)}.xlsx`
+    `${filename}_${toDateKey()}.xlsx`
   );
 }

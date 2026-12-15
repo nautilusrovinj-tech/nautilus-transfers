@@ -1,7 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
+import { requireDispatcher } from "@/lib/auth/server";
 import { createClient } from "@supabase/supabase-js";
 
 export async function POST(request: NextRequest) {
+  const denied = await requireDispatcher();
+  if (denied) return denied;
+
   try {
     const { partnerId, password } = await request.json();
 

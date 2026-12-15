@@ -1,3 +1,5 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
+
 import { createClient } from "@/lib/supabase/client";
 import { Driver } from "@/types/driver";
 
@@ -90,10 +92,11 @@ export async function getDriverByEmail(
 }
 
 export async function getDriverById(
-  id: string
+  id: string,
+  client: SupabaseClient = supabase
 ) {
   const { data, error } =
-    await supabase
+    await client
       .from("drivers")
       .select("*")
       .eq("id", id)

@@ -11,6 +11,7 @@ import { getDriverByEmail } from "@/services/drivers";
 import { getDriverTransfers } from "@/services/transfers";
 
 import { Transfer } from "@/types/transfer";
+import { toDateKey } from "@/lib/dates";
 
 export default function DriverPage() {
   const [loading, setLoading] = useState(true);
@@ -18,7 +19,7 @@ export default function DriverPage() {
   const [transfers, setTransfers] = useState<Transfer[]>([]);
 
   const [selectedDate, setSelectedDate] = useState(
-    new Date().toISOString().split("T")[0]
+    toDateKey()
   );
 
   const loadTransfers = useCallback(
@@ -86,7 +87,7 @@ export default function DriverPage() {
 
   function goToday() {
     const date =
-      new Date().toISOString().split("T")[0];
+      toDateKey();
 
     setSelectedDate(date);
 
@@ -99,7 +100,7 @@ export default function DriverPage() {
     d.setDate(d.getDate() + 1);
 
     const date =
-      d.toISOString().split("T")[0];
+      toDateKey(d);
 
     setSelectedDate(date);
 

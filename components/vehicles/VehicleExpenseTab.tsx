@@ -9,15 +9,14 @@ import {
 } from "@/services/vehicleExpenses";
 
 import { VehicleExpense } from "@/types/vehicle-expense";
+import { toDateKey } from "@/lib/dates";
 
 interface Props {
   vehicleId: string;
 }
 
 const getToday = () =>
-  new Date()
-    .toISOString()
-    .split("T")[0];
+  toDateKey();
 
 const emptyForm = {
   date: getToday(),

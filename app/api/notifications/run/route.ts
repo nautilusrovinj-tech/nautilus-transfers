@@ -1,4 +1,6 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
+
+import { getSessionWithRole } from "@/lib/auth/server";
 
 import {
   getTransfersToNotify,
@@ -8,6 +10,7 @@ import {
 } from "@/services/notifications";
 
 import { getDriverById } from "@/services/drivers";
+import { createAdminClient } from "@/lib/supabase/admin";
 
 import {
   sendWhatsAppTemplate,
@@ -111,7 +114,31 @@ function getTransferDate(
   );
 }
 
-export async function GET() {
+/**
+ * Allowed callers:
+ * - the Vercel cron job (sends "Authorization: Bearer <CRON_SECRET>")
+ * - a signed-in dispatcher (the "Send notifications" button)
+ */
+async function isAuthorized(request: NextRequest) {
+  const secret = process.env.CRON_SECRET;
+  const header = request.headers.get("authorization");
+
+  if (secret && header === `Bearer ${secret}`) {
+    return true;
+  }
+
+  const { role } = await getSessionWithRole();
+  return role === "dispatcher";
+}
+
+export async function GET(request: NextRequest) {
+  if (!(await isAuthorized(request))) {
+    return NextResponse.json(
+      { success: false, error: "Not authorized." },
+      { status: 401 }
+    );
+  }
+
   try {
     const sent: string[] = [];
     const failed: string[] = [];
@@ -162,7 +189,8 @@ export async function GET() {
 
         const driver =
           await getDriverById(
-            transfer.driver_id
+            transfer.driver_id,
+            createAdminClient()
           );
 
         if (!driver) {
@@ -284,7 +312,8 @@ export async function GET() {
 
         const driver =
           await getDriverById(
-            transfer.driver_id
+            transfer.driver_id,
+            createAdminClient()
           );
 
         if (!driver) {

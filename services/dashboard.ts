@@ -1,9 +1,10 @@
 import { createClient } from "@/lib/supabase/client";
+import { toDateKey } from "@/lib/dates";
 
 const supabase = createClient();
 
 export async function getDashboardStats() {
-  const today = new Date().toISOString().split("T")[0];
+  const today = toDateKey();
 
   const [
     transfers,

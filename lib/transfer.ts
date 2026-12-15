@@ -1,4 +1,5 @@
 import { Transfer } from "@/types/transfer";
+import { toDateKey } from "@/lib/dates";
 
 export function generateTransferNumber(): string {
   const year = new Date().getFullYear();
@@ -24,9 +25,7 @@ export function createEmptyTransfer(): Transfer {
     email: "",
 
     date:
-      new Date()
-        .toISOString()
-        .split("T")[0],
+      toDateKey(),
 
     time: "12:00",
 

@@ -26,21 +26,6 @@ export default async function PartnerPage({
     redirect("/login");
   }
 
-  console.log(
-    "PARTNER PORTAL USER:",
-    user.id
-  );
-
-  console.log(
-    "PARTNER PORTAL EMAIL:",
-    user.email
-  );
-
-  console.log(
-    "PARTNER USER METADATA:",
-    user.user_metadata
-  );
-
   const metadataPartnerId =
     user.user_metadata?.partner_id;
 

@@ -1,11 +1,12 @@
 import { useMemo } from "react";
 import { useTransfers } from "@/hooks/useTransfers";
+import { toDateKey } from "@/lib/dates";
 
 export function useReports() {
   const { transfers, loading } = useTransfers();
 
   const report = useMemo(() => {
-    const today = new Date().toISOString().split("T")[0];
+    const today = toDateKey();
     const month = today.slice(0, 7);
 
     const todayTransfers = transfers.filter(

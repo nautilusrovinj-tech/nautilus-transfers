@@ -1,3 +1,4 @@
+import { toDateKey } from "@/lib/dates";
 "use client";
 
 interface Props {
@@ -9,7 +10,7 @@ interface Props {
 }
 
 function formatDate(date: Date) {
-  return date.toISOString().split("T")[0];
+  return toDateKey(date);
 }
 
 export default function DateRangeFilter({

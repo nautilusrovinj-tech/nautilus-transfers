@@ -1,4 +1,10 @@
-import { createClient } from "@/lib/supabase/server";
+/*
+ * Runs from the cron job (no signed-in user), so it uses the
+ * service-role client. The API route checks CRON_SECRET or a
+ * dispatcher session before calling any of these.
+ */
+import { createAdminClient } from "@/lib/supabase/admin";
+import { toDateKey } from "@/lib/dates";
 
 /**
  * Transfers that need the first driver notification.
@@ -9,7 +15,7 @@ import { createClient } from "@/lib/supabase/server";
  * - transfers within the next 48 hours
  */
 export async function getTransfersToNotify() {
-  const supabase = await createClient();
+  const supabase = createAdminClient();
 
   const now = new Date();
 
@@ -19,10 +25,10 @@ export async function getTransfersToNotify() {
   );
 
   const startDate =
-    now.toISOString().slice(0, 10);
+    toDateKey(now);
 
   const endDate =
-    end.toISOString().slice(0, 10);
+    toDateKey(end);
 
   console.log(
     "NOTIFICATION DATE RANGE:",
@@ -63,7 +69,7 @@ export async function getTransfersToNotify() {
  * Transfers that need the 2-hour reminder.
  */
 export async function getTransfersForReminder() {
-  const supabase = await createClient();
+  const supabase = createAdminClient();
 
   const now = new Date();
 
@@ -73,10 +79,10 @@ export async function getTransfersForReminder() {
   );
 
   const startDate =
-    now.toISOString().slice(0, 10);
+    toDateKey(now);
 
   const endDate =
-    end.toISOString().slice(0, 10);
+    toDateKey(end);
 
   const {
     data,
@@ -116,7 +122,7 @@ export async function getTransfersForReminder() {
 export async function markDriverNotified(
   id: string
 ) {
-  const supabase = await createClient();
+  const supabase = createAdminClient();
 
   const {
     error,
@@ -140,7 +146,7 @@ export async function markDriverNotified(
 export async function markDriverReminderNotified(
   id: string
 ) {
-  const supabase = await createClient();
+  const supabase = createAdminClient();
 
   const {
     error,

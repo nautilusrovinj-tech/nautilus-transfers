@@ -14,6 +14,7 @@ import {
 } from "@/services/vehicleDocuments";
 
 import { VehicleDocument } from "@/types/vehicle-document";
+import { toDateKey } from "@/lib/dates";
 
 interface Props {
   vehicleId: string;
@@ -287,9 +288,7 @@ export default function VehicleDocumentTab({
     }
 
     const today =
-      new Date()
-        .toISOString()
-        .split("T")[0];
+      toDateKey();
 
     return (
       expiryDate <

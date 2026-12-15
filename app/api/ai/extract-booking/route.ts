@@ -1,6 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
+import { requireDispatcher } from "@/lib/auth/server";
 
 export async function POST(req: NextRequest) {
+  const denied = await requireDispatcher();
+  if (denied) return denied;
+
   try {
     const { text } = await req.json();
 

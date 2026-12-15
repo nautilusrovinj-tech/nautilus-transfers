@@ -9,15 +9,14 @@ import {
 } from "@/services/vehicleServices";
 
 import { VehicleService } from "@/types/vehicle-service";
+import { toDateKey } from "@/lib/dates";
 
 interface Props {
   vehicleId: string;
 }
 
 const emptyForm = {
-  serviceDate: new Date()
-    .toISOString()
-    .split("T")[0],
+  serviceDate: toDateKey(),
 
   serviceType: "",
 
@@ -147,9 +146,7 @@ export default function VehicleServiceTab({
         ...emptyForm,
 
         serviceDate:
-          new Date()
-            .toISOString()
-            .split("T")[0],
+          toDateKey(),
       });
 
       await loadServices();

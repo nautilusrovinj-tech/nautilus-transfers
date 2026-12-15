@@ -33,6 +33,7 @@ import VehicleDocumentTab from "@/components/vehicles/VehicleDocumentTab";
 import { Vehicle } from "@/types/vehicle";
 import { VehicleKilometer } from "@/types/vehicle-kilometer";
 import { VehicleFuel } from "@/types/vehicle-fuel";
+import { toDateKey } from "@/lib/dates";
 
 type Section =
   | "overview"
@@ -80,9 +81,7 @@ export default function VehicleDetailsPage() {
 
   const [kilometerDate, setKilometerDate] =
     useState(
-      new Date()
-        .toISOString()
-        .split("T")[0]
+      toDateKey()
     );
 
   const [kilometerValue, setKilometerValue] =
@@ -97,9 +96,7 @@ export default function VehicleDetailsPage() {
 
   const [fuelDate, setFuelDate] =
     useState(
-      new Date()
-        .toISOString()
-        .split("T")[0]
+      toDateKey()
     );
 
   const [fuelLiters, setFuelLiters] =

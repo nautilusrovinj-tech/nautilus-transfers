@@ -244,12 +244,18 @@ function mapToDatabase(
 export async function getTransfers(): Promise<
   Transfer[]
 > {
-  const {
-    data,
-    error,
-  } = await supabase
-    .from("transfers")
-    .select(`
+  /*
+   * Supabase returns at most 1,000 rows per request, so load the
+   * table page by page. Without this, the newest transfers would be
+   * silently cut off once the table grows past 1,000 rows.
+   */
+  const PAGE_SIZE = 1000;
+  const rows: Parameters<typeof mapTransfer>[0][] = [];
+
+  for (let from = 0; ; from += PAGE_SIZE) {
+    const { data, error } = await supabase
+      .from("transfers")
+      .select(`
       *,
       drivers:driver_id (
         name,
@@ -262,20 +268,23 @@ export async function getTransfers(): Promise<
         name
       )
     `)
-    .order("date", {
-      ascending: true,
-    })
-    .order("time", {
-      ascending: true,
-    });
+      .order("date", { ascending: true })
+      .order("time", { ascending: true })
+      .order("id", { ascending: true })
+      .range(from, from + PAGE_SIZE - 1);
 
-  if (error) {
-    throw error;
+    if (error) {
+      throw error;
+    }
+
+    rows.push(...(data ?? []));
+
+    if (!data || data.length < PAGE_SIZE) {
+      break;
+    }
   }
 
-  return (data ?? []).map(
-    mapTransfer
-  );
+  return rows.map(mapTransfer);
 }
 
 export async function createTransfer(

@@ -15,6 +15,7 @@ import AttentionPanel from "@/components/dispatch/AttentionPanel";
 import TransferDialog from "@/components/transfers/TransferDialog";
 
 import { useTransfers } from "@/hooks/useTransfers";
+import { toDateKey } from "@/lib/dates";
 
 export default function DashboardPage() {
   const {
@@ -43,9 +44,7 @@ export default function DashboardPage() {
     );
 
   const today =
-    new Date()
-      .toISOString()
-      .split("T")[0];
+    toDateKey();
 
   const todayTransfers =
     nautilusTransfers.filter(

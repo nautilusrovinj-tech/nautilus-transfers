@@ -9,6 +9,7 @@ import {
 } from "@/services/vehicleTires";
 
 import { VehicleTire } from "@/types/vehicle-tire";
+import { toDateKey } from "@/lib/dates";
 
 interface Props {
   vehicleId: string;
@@ -16,7 +17,7 @@ interface Props {
 
 const emptyForm = {
   date:
-    new Date().toISOString().split("T")[0],
+    toDateKey(),
 
   kilometers: "",
 
@@ -134,9 +135,7 @@ export default function VehicleTireTab({
         ...emptyForm,
 
         date:
-          new Date()
-            .toISOString()
-            .split("T")[0],
+          toDateKey(),
       });
 
       await loadTires();
