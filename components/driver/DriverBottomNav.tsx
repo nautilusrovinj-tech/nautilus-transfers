@@ -2,66 +2,40 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { CalendarCheck, History, UserRound } from "lucide-react";
+
+const ITEMS = [
+  { href: "/driver", label: "Today", icon: CalendarCheck },
+  { href: "/driver/history", label: "History", icon: History },
+  { href: "/driver/profile", label: "Profile", icon: UserRound },
+];
 
 export default function DriverBottomNav() {
   const pathname = usePathname();
 
-  const items = [
-    {
-      href: "/driver",
-      icon: "🏠",
-      label: "Today",
-    },
-    {
-      href: "/driver/history",
-      icon: "📋",
-      label: "History",
-    },
-    {
-      href: "/driver/profile",
-      icon: "👤",
-      label: "Profile",
-    },
-  ];
-
   return (
-    <nav className="border-t border-slate-200 bg-white/95 backdrop-blur-xl shadow-2xl">
-      <div className="mx-auto flex max-w-md">
-
-        {items.map((item) => {
-          const active = pathname === item.href;
+    <nav
+      aria-label="Driver"
+      className="border-t border-slate-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur"
+    >
+      <div className="mx-auto grid max-w-md grid-cols-3">
+        {ITEMS.map(({ href, label, icon: Icon }) => {
+          const active = pathname === href;
 
           return (
             <Link
-              key={item.href}
-              href={item.href}
-              className="flex flex-1 flex-col items-center justify-center py-3"
+              key={href}
+              href={href}
+              aria-current={active ? "page" : undefined}
+              className={`flex min-h-16 flex-col items-center justify-center gap-1 text-xs font-semibold ${
+                active ? "text-brand" : "text-slate-500"
+              }`}
             >
-              <div
-                className={`flex h-12 w-12 items-center justify-center rounded-2xl transition-all ${
-                  active
-                    ? "bg-brand text-white shadow-lg"
-                    : "text-slate-500"
-                }`}
-              >
-                <span className="text-2xl">
-                  {item.icon}
-                </span>
-              </div>
-
-              <span
-                className={`mt-2 text-xs font-semibold ${
-                  active
-                    ? "text-blue-600"
-                    : "text-slate-500"
-                }`}
-              >
-                {item.label}
-              </span>
+              <Icon size={22} aria-hidden="true" />
+              {label}
             </Link>
           );
         })}
-
       </div>
     </nav>
   );

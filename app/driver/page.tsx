@@ -11,7 +11,7 @@ import { getDriverByEmail } from "@/services/drivers";
 import { getDriverTransfers } from "@/services/transfers";
 
 import { Transfer } from "@/types/transfer";
-import { toDateKey } from "@/lib/dates";
+import { addDaysToKey, toDateKey } from "@/lib/dates";
 
 export default function DriverPage() {
   const [loading, setLoading] = useState(true);
@@ -85,204 +85,154 @@ export default function DriverPage() {
     };
   }, [loadTransfers, selectedDate]);
 
-  function goToday() {
-    const date =
-      toDateKey();
-
+  function selectDate(date: string) {
     setSelectedDate(date);
-
     void loadTransfers(date);
   }
 
-  function goTomorrow() {
-    const d = new Date();
+  const today = toDateKey();
+  const tomorrow = addDaysToKey(today, 1);
 
-    d.setDate(d.getDate() + 1);
+  const active = useMemo(
+    () => transfers.filter((t) => t.status !== "Cancelled"),
+    [transfers]
+  );
 
-    const date =
-      toDateKey(d);
+  const done = useMemo(
+    () => active.filter((t) => t.status === "Completed"),
+    [active]
+  );
 
-    setSelectedDate(date);
+  const open = useMemo(
+    () => active.filter((t) => t.status !== "Completed"),
+    [active]
+  );
 
-    void loadTransfers(date);
-  }
+  // The job happening now, otherwise the next one.
+  const heroTransfer =
+    open.find((t) => t.status === "In Progress") ?? open[0] ?? null;
 
-  const currentTransfer = useMemo(() => {
-    return (
-      transfers.find(
-        (t) => t.status === "In Progress"
-      ) ?? null
-    );
-  }, [transfers]);
+  const later = open.filter((t) => t.id !== heroTransfer?.id);
 
+  const heroLabel = (() => {
+    if (!heroTransfer) return undefined;
+    if (heroTransfer.status === "In Progress") return "Now";
+    if (heroTransfer.date !== today) return "First job";
+    const [h, m] = heroTransfer.time.split(":").map(Number);
+    const [nh, nm] = new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Europe/Zagreb",
+      hour: "2-digit",
+      minute: "2-digit",
+      hourCycle: "h23",
+    })
+      .format(new Date())
+      .split(":")
+      .map(Number);
+    const mins = h * 60 + m - (nh * 60 + nm);
+    if (mins < 0) return "Next · running late";
+    if (mins < 60) return `Next · in ${mins} min`;
+    return `Next · in ${Math.floor(mins / 60)} h ${mins % 60} min`;
+  })();
 
-  const completed = useMemo(() => {
-    return transfers.filter(
-      (t) => t.status === "Completed"
-    ).length;
-  }, [transfers]);
+  const dateLabel = (() => {
+    if (selectedDate === today) return "Today";
+    if (selectedDate === tomorrow) return "Tomorrow";
+    const [y, mo, d] = selectedDate.split("-").map(Number);
+    return new Intl.DateTimeFormat("en-GB", {
+      weekday: "short",
+      day: "numeric",
+      month: "short",
+    }).format(new Date(y, mo - 1, d));
+  })();
 
-  const remaining = useMemo(() => {
-    return transfers.filter(
-      (t) =>
-        t.status !== "Completed" &&
-        t.status !== "Cancelled"
-    ).length;
-  }, [transfers]);
-
-  const upcoming = useMemo(() => {
-    return transfers.filter(
-      (t) =>
-        (t.status === "Assigned" ||
-          t.status === "Confirmed") &&
-        t.id !== currentTransfer?.id
-    );
-  }, [transfers, currentTransfer]);
+  const chip = (activeChip: boolean) =>
+    `min-h-11 rounded-full px-4 text-sm font-semibold transition ${
+      activeChip
+        ? "bg-navy text-white"
+        : "border border-slate-200 bg-white text-slate-700"
+    }`;
 
   return (
-        <DriverLayout>
-      <div className="space-y-6">
-
+    <DriverLayout>
+      <div className="space-y-5">
         <DriverHeader
           name={driverName}
-          count={transfers.length}
+          remaining={open.length}
+          completed={done.length}
+          dateLabel={dateLabel}
         />
 
-        <div className="flex flex-wrap items-center gap-3 rounded-2xl bg-white p-4 shadow">
-
-          <button
-            onClick={goToday}
-            className="rounded-xl bg-slate-900 px-5 py-2.5 text-white"
-          >
+        <div className="flex items-center gap-2">
+          <button type="button" onClick={() => selectDate(today)} className={chip(selectedDate === today)}>
             Today
           </button>
-
-          <button
-            onClick={goTomorrow}
-            className="rounded-xl bg-slate-200 px-5 py-2.5"
-          >
+          <button type="button" onClick={() => selectDate(tomorrow)} className={chip(selectedDate === tomorrow)}>
             Tomorrow
           </button>
-
-          <input
-            type="date"
-            value={selectedDate}
-            onChange={(e) => {
-              setSelectedDate(e.target.value);
-              void loadTransfers(e.target.value);
-            }}
-            className="rounded-xl border border-slate-300 px-4 py-2.5"
-          />
-
+          <label className="ml-auto">
+            <span className="sr-only">Pick a date</span>
+            <input
+              type="date"
+              value={selectedDate}
+              onChange={(e) => e.target.value && selectDate(e.target.value)}
+              className="min-h-11 rounded-full border border-slate-200 bg-white px-3 text-sm text-slate-700"
+            />
+          </label>
         </div>
 
-        {/* Daily Summary */}
-
-        <div className="grid grid-cols-2 gap-4">
-
-          <div className="rounded-3xl bg-white p-5 shadow">
-
-            <div className="text-sm text-slate-500">
-              Completed
-            </div>
-
-            <div className="mt-2 text-4xl font-bold">
-              {completed}
-            </div>
-
-          </div>
-
-          <div className="rounded-3xl bg-white p-5 shadow">
-
-            <div className="text-sm text-slate-500">
-              Remaining
-            </div>
-
-            <div className="mt-2 text-4xl font-bold">
-              {remaining}
-            </div>
-
-          </div>
-
-        </div>
-
-        {loading && (
-          <div className="rounded-3xl bg-white p-10 text-center shadow">
-            Loading...
+        {loading && transfers.length === 0 && (
+          <div className="rounded-3xl bg-white p-10 text-center text-slate-500">
+            Loading…
           </div>
         )}
 
-        {!loading &&
-          transfers.length === 0 && (
-            <div className="rounded-3xl bg-white p-10 text-center shadow">
+        {!loading && active.length === 0 && (
+          <div className="rounded-3xl border border-slate-200 bg-white p-8 text-center">
+            <h2 className="font-heading text-xl font-semibold text-slate-900">
+              No transfers
+            </h2>
+            <p className="mt-2 text-sm text-slate-500">
+              Nothing scheduled for {dateLabel.toLowerCase()}.
+            </p>
+          </div>
+        )}
 
-              <h2 className="text-3xl font-bold">
-                No Transfers
-              </h2>
+        {heroTransfer && (
+          <DriverTransferCard
+            key={`hero-${heroTransfer.id}`}
+            transfer={heroTransfer}
+            variant="hero"
+            label={heroLabel}
+            onComplete={() => loadTransfers(selectedDate)}
+          />
+        )}
 
-              <p className="mt-3 text-slate-500">
-                No transfers scheduled for this date.
-              </p>
+        {later.length > 0 && (
+          <section className="space-y-2">
+            <h2 className="px-1 text-sm font-semibold text-slate-500">
+              Later
+            </h2>
+            {later.map((t) => (
+              <DriverTransferCard
+                key={t.id}
+                transfer={t}
+                onComplete={() => loadTransfers(selectedDate)}
+              />
+            ))}
+          </section>
+        )}
 
-            </div>
-          )}
-
-{currentTransfer && (
-  <div className="rounded-3xl border-2 border-blue-600 bg-blue-50/40 p-4 shadow-lg">
-
-    <div className="mb-4 rounded-xl bg-brand py-3 text-center text-base font-bold tracking-wider text-white">
-      CURRENT TRANSFER
-    </div>
-
-    <DriverTransferCard
-      transfer={currentTransfer}
-      onComplete={loadTransfers}
-    />
-
-  </div>
-)}
-
-
-{upcoming.length > 0 && (
-  <div className="space-y-4">
-
-    <div className="rounded-xl bg-slate-900 py-2 text-center text-sm font-bold tracking-wide text-white">
-      UPCOMING TRANSFERS
-    </div>
-
-    {upcoming.map((transfer) => (
-      <DriverTransferCard
-        key={transfer.id}
-        transfer={transfer}
-        onComplete={() =>
-          loadTransfers(selectedDate)
-        }
-      />
-    ))}
-
-  </div>
-)}
-
-{completed > 0 && (
-  <div className="space-y-4">
-
-    <div className="rounded-xl bg-green-700 py-2 text-center text-sm font-bold tracking-wide text-white">
-      COMPLETED TODAY
-    </div>
-
-    {transfers
-      .filter((t) => t.status === "Completed")
-      .map((transfer) => (
-        <DriverTransferCard
-          key={transfer.id}
-          transfer={transfer}
-        />
-      ))}
-
-  </div>
-)}
-
+        {done.length > 0 && (
+          <section className="space-y-2">
+            <h2 className="px-1 text-sm font-semibold text-slate-500">
+              Done
+            </h2>
+            {done.map((t) => (
+              <DriverTransferCard key={t.id} transfer={t} />
+            ))}
+          </section>
+        )}
       </div>
     </DriverLayout>
-     );
-    }
+  );
+}

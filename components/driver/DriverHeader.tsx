@@ -1,36 +1,55 @@
 "use client";
 
+import { APP_TIME_ZONE } from "@/lib/dates";
+
 interface Props {
   name: string;
-  count: number;
+  remaining: number;
+  completed: number;
+  dateLabel: string;
+}
+
+function greeting() {
+  const hour = Number(
+    new Intl.DateTimeFormat("en-GB", {
+      timeZone: APP_TIME_ZONE,
+      hour: "2-digit",
+      hourCycle: "h23",
+    }).format(new Date())
+  );
+  if (hour < 12) return "Good morning";
+  if (hour < 18) return "Good afternoon";
+  return "Good evening";
 }
 
 export default function DriverHeader({
   name,
-  count,
+  remaining,
+  completed,
+  dateLabel,
 }: Props) {
-  const hour = new Date().getHours();
-
-  const greeting =
-    hour < 12
-      ? "Good morning"
-      : hour < 18
-      ? "Good afternoon"
-      : "Good evening";
+  const firstName = name.split(" ")[0];
 
   return (
-    <div className="rounded-2xl bg-slate-900 p-6 text-white">
-      <p className="text-slate-300">
-        {greeting}
-      </p>
-
-      <h1 className="mt-1 text-3xl font-bold">
-        {name}
-      </h1>
-
-      <p className="mt-4 text-lg">
-        {count} transfer{count !== 1 ? "s" : ""} today
-      </p>
-    </div>
+    <header className="flex items-end justify-between gap-3">
+      <div className="min-w-0">
+        <p className="text-sm text-slate-500">
+          {dateLabel} · {remaining} left
+          {completed ? ` · ${completed} done` : ""}
+        </p>
+        <h1 className="truncate font-heading text-2xl font-bold text-slate-900">
+          {greeting()}
+          {firstName ? `, ${firstName}` : ""}
+        </h1>
+      </div>
+      {firstName && (
+        <div
+          aria-hidden="true"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-navy font-bold text-white"
+        >
+          {firstName[0]}
+        </div>
+      )}
+    </header>
   );
 }

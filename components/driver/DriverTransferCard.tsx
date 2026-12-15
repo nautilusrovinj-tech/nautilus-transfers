@@ -1,6 +1,10 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
+import { ChevronDown, FileText, MessageCircle, Navigation, Phone, Receipt } from "lucide-react";
+
+import StatusBadge from "@/components/ui/StatusBadge";
+import { hhmm } from "@/lib/dispatch/insights";
 
 import { Transfer } from "@/types/transfer";
 import { googleMapsUrl } from "@/lib/helpers/maps";
@@ -17,14 +21,21 @@ import { generatePaymentReceiptPDF } from "@/components/transfers/PaymentReceipt
 interface Props {
   transfer: Transfer;
   onComplete?: () => void;
+  /** "hero" = big navy card for the job happening now / next. */
+  variant?: "hero" | "compact";
+  /** Small line above the time on the hero card, e.g. "Next · in 40 min". */
+  label?: string;
 }
 
 export default function DriverTransferCard({
   transfer,
   onComplete,
+  variant = "compact",
+  label,
 }: Props) {
   const [saving, setSaving] = useState(false);
   const [expanded, setExpanded] = useState(false);
+  const [open, setOpen] = useState(variant === "hero");
 
   const [
     showCompletionForm,
@@ -44,21 +55,6 @@ export default function DriverTransferCard({
   const [driverNote, setDriverNote] =
     useState("");
 
-  const statusColour = useMemo(() => {
-    switch (transfer.status) {
-      case "Completed":
-        return "bg-green-600";
-
-      case "In Progress":
-        return "bg-orange-500";
-
-      case "Cancelled":
-        return "bg-red-600";
-
-      default:
-        return "bg-blue-600";
-    }
-  }, [transfer.status]);
 
   async function startTransfer() {
     if (saving) return;
@@ -189,571 +185,352 @@ export default function DriverTransferCard({
     transfer.babySeats > 0 ||
     transfer.boosterSeats > 0;
 
+  const hero = variant === "hero";
+  const pax = (transfer.adults ?? 0) + (transfer.children ?? 0);
+  const canStart =
+    transfer.status === "Assigned" || transfer.status === "Confirmed";
+  const inProgress = transfer.status === "In Progress";
+  const done =
+    transfer.status === "Completed" || transfer.status === "Cancelled";
+
+  const c = hero
+    ? {
+        card: "rounded-3xl bg-navy p-5 text-white",
+        muted: "text-slate-300",
+        chip: "bg-navy-soft text-white",
+        action: "bg-navy-soft text-white hover:bg-white/15",
+        ghost: "text-slate-200 hover:bg-white/10",
+        panel: "bg-navy-soft",
+        input: "border-white/20 bg-white text-slate-900",
+      }
+    : {
+        card: "rounded-2xl border border-slate-200 bg-white p-4 text-slate-900",
+        muted: "text-slate-500",
+        chip: "bg-slate-100 text-slate-700",
+        action: "bg-slate-100 text-slate-900 hover:bg-slate-200",
+        ghost: "text-slate-600 hover:bg-slate-100",
+        panel: "bg-slate-50",
+        input: "border-slate-300 bg-white text-slate-900",
+      };
+
+  /* Collapsed row for later / finished jobs */
+  if (!open) {
+    return (
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className={`flex w-full items-center gap-4 rounded-2xl border bg-white px-4 py-3.5 text-left transition hover:bg-slate-50 ${
+          done ? "border-slate-200 opacity-75" : "border-slate-200"
+        }`}
+      >
+        <span className="w-14 shrink-0 font-heading text-xl font-semibold tabular text-slate-900">
+          {hhmm(transfer.time)}
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-sm font-semibold text-slate-900">
+            {transfer.pickup} → {transfer.destination}
+          </span>
+          <span className="block truncate text-xs text-slate-500">
+            {transfer.transferType} · {pax} pax
+            {transfer.vehicle ? ` · ${transfer.vehicle}` : ""}
+          </span>
+        </span>
+        <StatusBadge status={transfer.status} />
+      </button>
+    );
+  }
+
   return (
-    <div className="overflow-hidden rounded-3xl bg-white shadow">
-
-      {/* Header */}
-
-      <div className="bg-gradient-to-r from-slate-900 to-blue-900 p-6 text-white">
-
-        <div className="flex items-start justify-between">
-
-          <div>
-
-            <p className="text-5xl font-bold tracking-tight">
-              {transfer.time}
-            </p>
-
-            <p className="mt-3 text-lg font-semibold">
+    <section className={c.card}>
+      {/* Top line */}
+      <div className="flex items-center justify-between gap-3">
+        <span
+          className={`text-xs font-semibold uppercase tracking-wider ${
+            hero ? "text-teal-300" : "text-slate-500"
+          }`}
+        >
+          {label ?? transfer.transferType}
+        </span>
+        <div className="flex items-center gap-2">
+          {hero && (
+            <span className={`rounded-full px-2.5 py-1 text-xs ${c.chip}`}>
               {transfer.transferType}
-            </p>
-
-            <p className="mt-1 text-slate-300">
-              {transfer.clientName}
-            </p>
-
-          </div>
-
-          <div
-            className={`rounded-full px-5 py-2 text-sm font-bold uppercase tracking-wide text-white shadow-md ${statusColour}`}
-          >
-            {transfer.status}
-          </div>
-
+            </span>
+          )}
+          <StatusBadge status={transfer.status} />
         </div>
-
       </div>
 
-      <div className="space-y-5 p-6">
+      {/* Time */}
+      <div className="mt-1 font-heading text-5xl font-bold leading-tight tabular">
+        {hhmm(transfer.time)}
+      </div>
 
-        {/* Phone */}
+      {/* Route */}
+      <div className="mt-3 space-y-2 text-base">
+        <div className="flex items-start gap-3">
+          <span
+            aria-hidden="true"
+            className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full border-2 ${
+              hero ? "border-teal-300" : "border-brand"
+            }`}
+          />
+          <span className="font-semibold">{transfer.pickup || "–"}</span>
+        </div>
+        <div className="flex items-start gap-3">
+          <span
+            aria-hidden="true"
+            className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-sm ${
+              hero ? "bg-teal-300" : "bg-brand"
+            }`}
+          />
+          <span>
+            {transfer.destination || "–"}
+            {transfer.flight && (
+              <span className={c.muted}> · flight {transfer.flight}</span>
+            )}
+          </span>
+        </div>
+      </div>
 
-        {transfer.phone && (
-          <div>
-            <p className="text-slate-500">
-              {transfer.phone}
-            </p>
-          </div>
+      {/* Chips */}
+      <div className="mt-4 flex flex-wrap gap-2 text-xs font-medium">
+        <span className={`rounded-lg px-2.5 py-1.5 ${c.chip}`}>
+          {pax} pax
+          {transfer.children > 0 ? ` (${transfer.children} child)` : ""}
+        </span>
+        {transfer.babySeats > 0 && (
+          <span className={`rounded-lg px-2.5 py-1.5 ${c.chip}`}>
+            {transfer.babySeats} baby seat
+          </span>
         )}
+        {transfer.childSeats > 0 && (
+          <span className={`rounded-lg px-2.5 py-1.5 ${c.chip}`}>
+            {transfer.childSeats} child seat
+          </span>
+        )}
+        {transfer.boosterSeats > 0 && (
+          <span className={`rounded-lg px-2.5 py-1.5 ${c.chip}`}>
+            {transfer.boosterSeats} booster
+          </span>
+        )}
+        <span className={`rounded-lg px-2.5 py-1.5 ${c.chip}`}>
+          {transfer.paymentMethod || "Cash"} €
+          {Number(transfer.price || 0).toFixed(2)}
+        </span>
+        {transfer.vehicle && (
+          <span className={`rounded-lg px-2.5 py-1.5 ${c.chip}`}>
+            {transfer.vehicle}
+          </span>
+        )}
+      </div>
 
-        {/* Route */}
+      {/* Guest */}
+      <p className={`mt-3 text-sm ${c.muted}`}>
+        Guest: <span className={hero ? "text-white" : "text-slate-900"}>{transfer.clientName || "–"}</span>
+        {transfer.phone ? ` · ${transfer.phone}` : ""}
+      </p>
+      {transfer.notes && (
+        <p className={`mt-1 text-sm ${c.muted}`}>Note: {transfer.notes}</p>
+      )}
 
-        <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5">
-
-          <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-            Route
-          </div>
-
-          {(transfer.flight ||
-            transfer.adults > 0) && (
-            <div className="mt-3 flex flex-wrap gap-2">
-
-              {transfer.flight && (
-                <span className="rounded-full bg-blue-100 px-3 py-1 text-sm font-medium text-blue-700">
-                  Flight: {transfer.flight}
-                </span>
-              )}
-
-              <span className="rounded-full bg-slate-100 px-3 py-1 text-sm font-medium text-slate-700">
-                {transfer.adults} Adult
-                {transfer.adults !== 1
-                  ? "s"
-                  : ""}
-              </span>
-
-              {transfer.children > 0 && (
-                <span className="rounded-full bg-slate-100 px-3 py-1 text-sm font-medium text-slate-700">
-                  {transfer.children} Child
-                  {transfer.children !== 1
-                    ? "ren"
-                    : ""}
-                </span>
-              )}
-
-            </div>
-          )}
-
-          <div className="mt-5 flex gap-4">
-
-            <div className="flex flex-col items-center">
-
-              <div className="h-3 w-3 rounded-full bg-brand" />
-
-              <div className="my-2 h-16 w-0.5 bg-slate-300" />
-
-              <div className="h-3 w-3 rounded-full bg-green-600" />
-
-            </div>
-
-            <div className="flex-1">
-
-              <div>
-
-                <p className="text-xs uppercase text-slate-500">
-                  Pickup
-                </p>
-
-                <p className="mt-1 font-semibold text-slate-900">
-                  {transfer.pickup}
-                </p>
-
-              </div>
-
-              <div className="mt-6">
-
-                <p className="text-xs uppercase text-slate-500">
-                  Destination
-                </p>
-
-                <p className="mt-1 font-semibold text-slate-900">
-                  {transfer.destination}
-                </p>
-
-              </div>
-
-            </div>
-
-          </div>
-
-        </div>
-
-        {/* Vehicle / Partner / Price / Payment */}
-
-        <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5">
-
-          <div className="grid grid-cols-2 gap-5 md:grid-cols-4">
-
-            <div>
-
-              <p className="text-xs uppercase tracking-wide text-slate-500">
-                Vehicle
-              </p>
-
-              <p className="mt-1 font-semibold text-slate-900">
-                {transfer.vehicle}
-              </p>
-
-            </div>
-
-            <div>
-
-              <p className="text-xs uppercase tracking-wide text-slate-500">
-                Partner
-              </p>
-
-              <p className="mt-1 font-semibold text-slate-900">
-                {transfer.partnerId
-                  ? transfer.partner || "Partner"
-                  : "Direct"}
-              </p>
-
-            </div>
-
-            <div>
-
-              <p className="text-xs uppercase tracking-wide text-slate-500">
-                Price
-              </p>
-
-              <p className="mt-1 text-2xl font-bold text-green-600">
-                €{Number(transfer.price).toFixed(2)}
-              </p>
-
-            </div>
-
-            <div>
-
-              <p className="text-xs uppercase tracking-wide text-slate-500">
-                Payment
-              </p>
-
-              <p
-                className={`mt-1 text-lg font-bold ${
-                  transfer.paymentMethod ===
-                  "Invoice"
-                    ? "text-blue-600"
-                    : "text-green-600"
-                }`}
-              >
-                {transfer.paymentMethod ||
-                  "Cash"}
-              </p>
-
-            </div>
-
-          </div>
-
-        </div>
-
-        {/* Quick Actions */}
-
-        <div className="space-y-3">
-
-          {transfer.phone && (
+      {/* Quick actions */}
+      {!done && (
+        <div className="mt-4 grid grid-cols-3 gap-2">
+          <a
+            href={googleMapsUrl(transfer.pickup, transfer.destination)}
+            target="_blank"
+            rel="noreferrer"
+            className={`flex min-h-12 flex-col items-center justify-center gap-1 rounded-xl text-xs font-semibold ${c.action}`}
+          >
+            <Navigation size={18} aria-hidden="true" />
+            Navigate
+          </a>
+          {transfer.phone ? (
             <>
-              <button
-                type="button"
-                onClick={() =>
-                  window.open(
-                    guestWhatsAppUrl(
-                      transfer
-                    ),
-                    "_blank"
-                  )
-                }
-                className="w-full rounded-2xl bg-green-600 py-4 text-lg font-bold text-white transition hover:bg-green-700"
+              <a
+                href={guestWhatsAppUrl(transfer)}
+                target="_blank"
+                rel="noreferrer"
+                className={`flex min-h-12 flex-col items-center justify-center gap-1 rounded-xl text-xs font-semibold ${c.action}`}
               >
+                <MessageCircle size={18} aria-hidden="true" />
                 WhatsApp
-              </button>
-
-              <button
-                type="button"
-                onClick={() =>
-                  window.open(
-                    `tel:${transfer.phone}`,
-                    "_self"
-                  )
-                }
-                className="w-full rounded-2xl bg-sky-600 py-4 text-lg font-bold text-white transition hover:bg-sky-700"
+              </a>
+              <a
+                href={`tel:${transfer.phone}`}
+                className={`flex min-h-12 flex-col items-center justify-center gap-1 rounded-xl text-xs font-semibold ${c.action}`}
               >
+                <Phone size={18} aria-hidden="true" />
                 Call
-              </button>
+              </a>
             </>
+          ) : (
+            <span className={`col-span-2 flex min-h-12 items-center justify-center rounded-xl text-xs ${c.muted} ${c.panel}`}>
+              No guest phone
+            </span>
           )}
-
-          <button
-            type="button"
-            onClick={() =>
-              window.open(
-                googleMapsUrl(
-                  transfer.pickup,
-                  transfer.destination
-                ),
-                "_blank"
-              )
-            }
-            className="w-full rounded-2xl bg-orange-500 py-4 text-lg font-bold text-white transition hover:bg-orange-600"
-          >
-            Start Navigation
-          </button>
-
-          {/* Transfer Order */}
-
-          <button
-            type="button"
-            onClick={handleTransferOrder}
-            className="w-full rounded-2xl border-2 border-slate-800 bg-slate-900 py-4 text-lg font-bold text-white shadow-sm transition hover:bg-slate-800 active:scale-[0.99]"
-          >
-            Transfer Order
-          </button>
-
-          {/* Payment Receipt */}
-
-          <button
-            type="button"
-            onClick={handlePaymentReceipt}
-            className="w-full rounded-2xl border-2 border-green-700 bg-green-700 py-4 text-lg font-bold text-white shadow-sm transition hover:bg-green-800 active:scale-[0.99]"
-          >
-            Payment Receipt
-          </button>
-
-          {/* More Details */}
-
-          <button
-            type="button"
-            onClick={() =>
-              setExpanded(!expanded)
-            }
-            className="flex w-full items-center justify-between rounded-2xl border border-slate-200 bg-slate-50 px-5 py-4 text-left transition hover:bg-slate-100"
-          >
-            <span className="font-semibold text-slate-900">
-              {expanded
-                ? "Hide Details"
-                : "More Details"}
-            </span>
-
-            <span className="text-xl text-slate-500">
-              {expanded ? "−" : "+"}
-            </span>
-          </button>
-
         </div>
-
-        {/* Expanded Details */}
-
-        {expanded && (
-          <>
-
-            {/* Passengers */}
-
-            <div className="rounded-2xl border border-slate-200 bg-white p-5">
-
-              <h3 className="mb-4 text-lg font-bold">
-                Passengers
-              </h3>
-
-              <div className="grid grid-cols-2 gap-3">
-
-                <div className="rounded-xl bg-slate-100 p-4 text-center">
-
-                  <div className="text-2xl font-bold">
-                    {transfer.adults}
-                  </div>
-
-                  <div className="text-sm text-slate-500">
-                    Adults
-                  </div>
-
-                </div>
-
-                <div className="rounded-xl bg-slate-100 p-4 text-center">
-
-                  <div className="text-2xl font-bold">
-                    {transfer.children}
-                  </div>
-
-                  <div className="text-sm text-slate-500">
-                    Children
-                  </div>
-
-                </div>
-
-              </div>
-
-            </div>
-
-            {/* Seats */}
-
-            {hasSeats && (
-              <div className="rounded-2xl border border-slate-200 bg-white p-5">
-
-                <h3 className="mb-4 text-lg font-bold">
-                  Seats
-                </h3>
-
-                <div className="grid grid-cols-2 gap-3">
-
-                  {transfer.childSeats > 0 && (
-                    <div className="rounded-xl bg-slate-100 p-4 text-center">
-
-                      <div className="text-2xl font-bold">
-                        {transfer.childSeats}
-                      </div>
-
-                      <div className="text-sm text-slate-500">
-                        Child Seats
-                      </div>
-
-                    </div>
-                  )}
-
-                  {transfer.babySeats > 0 && (
-                    <div className="rounded-xl bg-slate-100 p-4 text-center">
-
-                      <div className="text-2xl font-bold">
-                        {transfer.babySeats}
-                      </div>
-
-                      <div className="text-sm text-slate-500">
-                        Baby Seats
-                      </div>
-
-                    </div>
-                  )}
-
-                  {transfer.boosterSeats > 0 && (
-                    <div className="rounded-xl bg-slate-100 p-4 text-center">
-
-                      <div className="text-2xl font-bold">
-                        {transfer.boosterSeats}
-                      </div>
-
-                      <div className="text-sm text-slate-500">
-                        Booster Seats
-                      </div>
-
-                    </div>
-                  )}
-
-                </div>
-
-              </div>
-            )}
-
-            {/* Notes */}
-
-            {transfer.notes && (
-              <div className="rounded-2xl border-l-4 border-amber-500 bg-amber-50 p-5">
-
-                <h3 className="mb-2 text-lg font-bold">
-                  Notes
-                </h3>
-
-                <p className="whitespace-pre-wrap text-slate-700">
-                  {transfer.notes}
-                </p>
-
-              </div>
-            )}
-
-          </>
-        )}
-
-        {/* Completion Form */}
-
-        {showCompletionForm && (
-          <div className="rounded-2xl border-2 border-green-200 bg-green-50 p-5">
-
-            <h3 className="mb-1 text-lg font-bold text-slate-900">
-              Complete Transfer
-            </h3>
-
-            <p className="mb-5 text-sm text-slate-600">
-              All fields are optional.
-            </p>
-
-            <div className="space-y-4">
-
-              {/* Real Kilometers */}
-
-              <div className="space-y-2">
-
-                <label className="text-sm font-semibold text-slate-700">
-                  Real Kilometers
-                </label>
-
-                <input
-                  type="number"
-                  min={0}
-                  step="1"
-                  inputMode="numeric"
-                  placeholder="e.g. 125430"
-                  value={actualKilometers}
-                  onChange={(e) =>
-                    setActualKilometers(
-                      e.target.value
-                    )
-                  }
-                  className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-lg shadow-sm focus:border-green-500 focus:outline-none focus:ring-2 focus:ring-green-200"
-                />
-
-              </div>
-
-              {/* Fuel */}
-
-              <div className="space-y-2">
-
-                <label className="text-sm font-semibold text-slate-700">
-                  Fuel (liters)
-                </label>
-
-                <input
-                  type="number"
-                  min={0}
-                  step="0.1"
-                  inputMode="decimal"
-                  placeholder="e.g. 42.5"
-                  value={fuelLiters}
-                  onChange={(e) =>
-                    setFuelLiters(
-                      e.target.value
-                    )
-                  }
-                  className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-lg shadow-sm focus:border-green-500 focus:outline-none focus:ring-2 focus:ring-green-200"
-                />
-
-              </div>
-
-              {/* Driver Note */}
-
-              <div className="space-y-2">
-
-                <label className="text-sm font-semibold text-slate-700">
-                  Note
-                </label>
-
-                <textarea
-                  rows={3}
-                  placeholder="Optional note..."
-                  value={driverNote}
-                  onChange={(e) =>
-                    setDriverNote(
-                      e.target.value
-                    )
-                  }
-                  className="w-full resize-none rounded-xl border border-slate-300 bg-white px-4 py-3 shadow-sm focus:border-green-500 focus:outline-none focus:ring-2 focus:ring-green-200"
-                />
-
-              </div>
-
-              {/* Buttons */}
-
-              <div className="grid grid-cols-2 gap-3 pt-2">
-
-                <button
-                  type="button"
-                  disabled={saving}
-                  onClick={
-                    cancelCompletion
-                  }
-                  className="rounded-2xl border border-slate-300 bg-white py-4 text-lg font-bold text-slate-700 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  Cancel
-                </button>
-
-                <button
-                  type="button"
-                  disabled={saving}
-                  onClick={
-                    handleCompleteTransfer
-                  }
-                  className="rounded-2xl bg-green-700 py-4 text-lg font-bold text-white transition hover:bg-green-800 disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  {saving
-                    ? "Completing..."
-                    : "Complete Transfer"}
-                </button>
-
-              </div>
-
-            </div>
-
+      )}
+
+      {/* Main action */}
+      {canStart && !showCompletionForm && (
+        <button
+          type="button"
+          onClick={startTransfer}
+          disabled={saving}
+          className="mt-3 min-h-14 w-full rounded-xl bg-brand text-base font-bold text-white transition hover:bg-brand-hover disabled:opacity-60"
+        >
+          {saving ? "Starting…" : "Start transfer"}
+        </button>
+      )}
+
+      {inProgress && !showCompletionForm && (
+        <button
+          type="button"
+          onClick={openCompletionForm}
+          className="mt-3 min-h-14 w-full rounded-xl bg-emerald-600 text-base font-bold text-white transition hover:bg-emerald-700"
+        >
+          Complete transfer
+        </button>
+      )}
+
+      {/* Completion form */}
+      {showCompletionForm && (
+        <div className={`mt-4 space-y-3 rounded-2xl p-4 ${c.panel}`}>
+          <div className="font-heading text-base font-semibold">
+            Finish this transfer
           </div>
-        )}
-
-        {/* Start Transfer */}
-
-        {(transfer.status === "Assigned" ||
-          transfer.status === "Confirmed") &&
-          !showCompletionForm && (
+          <label className="block text-sm font-medium">
+            Real kilometres
+            <input
+              type="number"
+              inputMode="decimal"
+              value={actualKilometers}
+              onChange={(e) => setActualKilometers(e.target.value)}
+              placeholder="e.g. 125430"
+              className={`mt-1 h-12 w-full rounded-xl border px-3 text-base ${c.input}`}
+            />
+          </label>
+          <label className="block text-sm font-medium">
+            Fuel (litres)
+            <input
+              type="number"
+              inputMode="decimal"
+              value={fuelLiters}
+              onChange={(e) => setFuelLiters(e.target.value)}
+              placeholder="e.g. 42.5"
+              className={`mt-1 h-12 w-full rounded-xl border px-3 text-base ${c.input}`}
+            />
+          </label>
+          <label className="block text-sm font-medium">
+            Note
+            <textarea
+              value={driverNote}
+              onChange={(e) => setDriverNote(e.target.value)}
+              placeholder="Optional note..."
+              rows={2}
+              className={`mt-1 w-full rounded-xl border px-3 py-2 text-base ${c.input}`}
+            />
+          </label>
+          <div className="grid grid-cols-2 gap-2">
             <button
               type="button"
+              onClick={cancelCompletion}
               disabled={saving}
-              onClick={startTransfer}
-              className="w-full rounded-2xl bg-brand py-5 text-lg font-bold text-white transition hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-50"
+              className={`min-h-12 rounded-xl text-sm font-semibold ${c.action}`}
             >
-              {saving
-                ? "Starting..."
-                : "Start Transfer"}
+              Cancel
             </button>
-          )}
-
-        {/* Complete Transfer */}
-
-        {transfer.status === "In Progress" &&
-          !showCompletionForm && (
             <button
               type="button"
+              onClick={handleCompleteTransfer}
               disabled={saving}
-              onClick={openCompletionForm}
-              className="w-full rounded-2xl bg-green-700 py-5 text-lg font-bold text-white transition hover:bg-green-800 disabled:cursor-not-allowed disabled:opacity-50"
+              className="min-h-12 rounded-xl bg-emerald-600 text-sm font-bold text-white hover:bg-emerald-700 disabled:opacity-60"
             >
-              Complete Transfer
+              {saving ? "Saving…" : "Save & complete"}
             </button>
-          )}
+          </div>
+        </div>
+      )}
 
+      {/* Documents + details */}
+      <div className="mt-3 flex flex-wrap items-center gap-1">
+        <button
+          type="button"
+          onClick={handleTransferOrder}
+          className={`inline-flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-medium ${c.ghost}`}
+        >
+          <FileText size={16} aria-hidden="true" />
+          Transfer order
+        </button>
+        <button
+          type="button"
+          onClick={handlePaymentReceipt}
+          className={`inline-flex min-h-11 items-center gap-2 rounded-xl px-3 text-sm font-medium ${c.ghost}`}
+        >
+          <Receipt size={16} aria-hidden="true" />
+          Receipt
+        </button>
+        <button
+          type="button"
+          onClick={() => setExpanded(!expanded)}
+          aria-expanded={expanded}
+          className={`ml-auto inline-flex min-h-11 items-center gap-1 rounded-xl px-3 text-sm font-medium ${c.ghost}`}
+        >
+          Details
+          <ChevronDown
+            size={16}
+            aria-hidden="true"
+            className={`transition ${expanded ? "rotate-180" : ""}`}
+          />
+        </button>
       </div>
 
-    </div>
+      {expanded && (
+        <dl className={`mt-2 grid grid-cols-2 gap-3 rounded-2xl p-4 text-sm ${c.panel}`}>
+          <div>
+            <dt className={c.muted}>Transfer no.</dt>
+            <dd className="font-semibold">{transfer.transferNumber || "–"}</dd>
+          </div>
+          <div>
+            <dt className={c.muted}>Partner</dt>
+            <dd className="font-semibold">
+              {transfer.partnerId ? transfer.partner || "Partner" : "Direct"}
+            </dd>
+          </div>
+          <div>
+            <dt className={c.muted}>Adults / children</dt>
+            <dd className="font-semibold">
+              {transfer.adults} / {transfer.children}
+            </dd>
+          </div>
+          {hasSeats && (
+            <div>
+              <dt className={c.muted}>Seats</dt>
+              <dd className="font-semibold">
+                {[
+                  transfer.babySeats && `${transfer.babySeats} baby`,
+                  transfer.childSeats && `${transfer.childSeats} child`,
+                  transfer.boosterSeats && `${transfer.boosterSeats} booster`,
+                ]
+                  .filter(Boolean)
+                  .join(", ")}
+              </dd>
+            </div>
+          )}
+        </dl>
+      )}
+
+      {!hero && (
+        <button
+          type="button"
+          onClick={() => setOpen(false)}
+          className="mt-2 min-h-11 w-full rounded-xl text-sm font-medium text-slate-500 hover:bg-slate-50"
+        >
+          Close
+        </button>
+      )}
+    </section>
   );
 }
