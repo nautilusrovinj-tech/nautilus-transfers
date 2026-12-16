@@ -39,3 +39,10 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# data exports and archives (may contain guest data)
+*.zip
+*.xlsx
+*.xls
+*.csv
+/npm

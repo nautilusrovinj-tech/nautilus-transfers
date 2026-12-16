@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { Compass } from "lucide-react";
+import StatusBadge from "@/components/ui/StatusBadge";
 import { redirect } from "next/navigation";
 
 import { createClient } from "@/lib/supabase/server";
@@ -240,53 +242,36 @@ export default async function PartnerPage({
     ).length;
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-slate-100">
 
       {/* HEADER */}
 
-      <header className="border-b bg-white">
-
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
-
-          <div>
-
-            <h1 className="text-2xl font-bold text-slate-900">
-              Nautilus Transfers
-            </h1>
-
-            <p className="mt-1 text-sm text-slate-500">
-              Partner Portal
-            </p>
-
+      <header className="bg-navy text-white">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-4">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand">
+              <Compass size={22} aria-hidden="true" />
+            </div>
+            <div>
+              <div className="font-heading text-lg font-bold leading-tight">
+                Nautilus Transfers
+              </div>
+              <div className="text-xs text-slate-400">
+                Partner portal · {partner.name}
+              </div>
+            </div>
           </div>
 
-          <div className="flex items-center gap-4">
-
+          <div className="flex items-center gap-3">
             <Link
               href="/partner/new-transfer"
-              className="rounded-xl bg-slate-900 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-slate-800"
+              className="inline-flex min-h-11 items-center rounded-xl bg-brand px-5 text-sm font-semibold text-white transition hover:bg-brand-hover"
             >
-              New Transfer
+              + New transfer
             </Link>
-
             <PartnerSignOut />
-
-            <div className="hidden text-right sm:block">
-
-              <p className="font-semibold text-slate-900">
-                {partner.name}
-              </p>
-
-              <p className="text-sm text-slate-500">
-                {user.email}
-              </p>
-
-            </div>
-
           </div>
-
         </div>
-
       </header>
 
       {/* CONTENT */}
@@ -297,11 +282,11 @@ export default async function PartnerPage({
 
         <div>
 
-          <h2 className="text-3xl font-bold text-slate-900">
+          <h1 className="font-heading text-3xl font-bold text-slate-900">
             Welcome,{" "}
             {partner.contact_person ||
               partner.name}
-          </h2>
+          </h1>
 
           <p className="mt-2 text-slate-500">
             Here you can view your transfers
@@ -507,22 +492,7 @@ export default async function PartnerPage({
 
                         <td className="whitespace-nowrap px-6 py-4">
 
-                          <span
-                            className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${
-                              transfer.status ===
-                              "Completed"
-                                ? "bg-green-100 text-green-700"
-                                : transfer.status ===
-                                  "Cancelled"
-                                ? "bg-red-100 text-red-700"
-                                : transfer.status ===
-                                  "In Progress"
-                                ? "bg-orange-100 text-orange-700"
-                                : "bg-blue-100 text-blue-700"
-                            }`}
-                          >
-                            {transfer.status}
-                          </span>
+                          <StatusBadge status={transfer.status} />
 
                         </td>
 

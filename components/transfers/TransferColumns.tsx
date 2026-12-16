@@ -1,6 +1,7 @@
 "use client";
 
 import { ColumnDef } from "@tanstack/react-table";
+import StatusBadge from "@/components/ui/StatusBadge";
 import { FileText } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -16,29 +17,6 @@ interface Actions {
   getVehicleName: (id?: string) => string;
 }
 
-function StatusBadge({
-  status,
-}: {
-  status: Transfer["status"];
-}) {
-  const colors = {
-    New: "bg-slate-100 text-slate-700",
-    Confirmed: "bg-blue-100 text-blue-700",
-    Assigned: "bg-purple-100 text-purple-700",
-    "In Progress":
-      "bg-amber-100 text-amber-700",
-    Completed: "bg-green-100 text-green-700",
-    Cancelled: "bg-red-100 text-red-700",
-  };
-
-  return (
-    <span
-      className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${colors[status]}`}
-    >
-      {status}
-    </span>
-  );
-}
 
 export function getTransferColumns({
   onEdit,

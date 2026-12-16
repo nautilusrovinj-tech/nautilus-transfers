@@ -1,6 +1,7 @@
 "use client";
 
 import { Transfer } from "@/types/transfer";
+import { statusBadgeClass } from "@/lib/status";
 import { useLookups } from "@/hooks/useLookups";
 
 interface Props {
@@ -31,17 +32,6 @@ export default function TimelineTransferCard({
     getVehicleName,
   } = useLookups();
 
-  const statusColor = {
-    New: "bg-slate-100 text-slate-700",
-    Confirmed: "bg-blue-100 text-blue-700",
-    Assigned: "bg-purple-100 text-purple-700",
-    "In Progress":
-      "bg-amber-100 text-amber-700",
-    Completed:
-      "bg-green-100 text-green-700",
-    Cancelled:
-      "bg-red-100 text-red-700",
-  };
 
   const typeColor = {
     Arrival:
@@ -81,9 +71,9 @@ export default function TimelineTransferCard({
         <div className="space-y-2 text-right">
 
           <span
-            className={`inline-block rounded-full px-3 py-1 text-xs font-semibold ${
-              statusColor[transfer.status]
-            }`}
+            className={`inline-block rounded-full px-3 py-1 text-xs font-semibold ${statusBadgeClass(
+              transfer.status
+            )}`}
           >
             {transfer.status}
           </span>

@@ -86,8 +86,12 @@ export default function AuthGuard({
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center">
-        Checking authentication...
+      <div
+        role="status"
+        className="flex min-h-screen items-center justify-center bg-slate-100"
+      >
+        <div className="h-8 w-8 animate-spin rounded-full border-4 border-slate-200 border-t-brand" />
+        <span className="sr-only">Loading…</span>
       </div>
     );
   }

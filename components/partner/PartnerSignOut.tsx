@@ -37,7 +37,7 @@ export default function PartnerSignOut() {
       type="button"
       onClick={handleSignOut}
       disabled={loading}
-      className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-50"
+      className="min-h-11 rounded-xl border border-white/20 px-4 text-sm font-semibold text-white transition hover:bg-white/10 disabled:opacity-50"
     >
       {loading
         ? "Signing out..."
