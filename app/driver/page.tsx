@@ -12,6 +12,7 @@ import { getDriverTransfers } from "@/services/transfers";
 
 import { Transfer } from "@/types/transfer";
 import { addDaysToKey, toDateKey } from "@/lib/dates";
+import { syncTracking } from "@/lib/tracking/client";
 
 export default function DriverPage() {
   const [loading, setLoading] = useState(true);
@@ -51,6 +52,12 @@ export default function DriverPage() {
         );
 
         setTransfers(data);
+
+        // Resume / stop location sharing to match today's jobs.
+        if (date === toDateKey()) {
+          const running = data.find((t) => t.status === "In Progress");
+          void syncTracking(running?.id ?? null);
+        }
       } catch (err) {
         console.error(err);
       } finally {

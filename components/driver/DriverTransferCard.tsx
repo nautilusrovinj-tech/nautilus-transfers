@@ -1,10 +1,20 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { ChevronDown, FileText, MessageCircle, Navigation, Phone, Receipt } from "lucide-react";
 
 import StatusBadge from "@/components/ui/StatusBadge";
 import { hhmm } from "@/lib/dispatch/insights";
+import {
+  startTracking,
+  stopTracking,
+  trackedTransferId,
+} from "@/lib/tracking/client";
+
+function subscribeTracking(onChange: () => void) {
+  window.addEventListener("nautilus-tracking", onChange);
+  return () => window.removeEventListener("nautilus-tracking", onChange);
+}
 
 import { Transfer } from "@/types/transfer";
 import { googleMapsUrl } from "@/lib/helpers/maps";
@@ -66,6 +76,9 @@ export default function DriverTransferCard({
         transfer.id,
         "In Progress"
       );
+
+      // Share location with dispatch while the transfer runs.
+      await startTracking(transfer.id).catch(() => false);
 
       onComplete?.();
     } catch (err) {
@@ -136,6 +149,8 @@ export default function DriverTransferCard({
         null
       );
 
+      await stopTracking().catch(() => {});
+
       setShowCompletionForm(false);
       setActualKilometers("");
       setFuelLiters("");
@@ -186,6 +201,12 @@ export default function DriverTransferCard({
     transfer.boosterSeats > 0;
 
   const hero = variant === "hero";
+  const tracking =
+    useSyncExternalStore(
+      subscribeTracking,
+      trackedTransferId,
+      () => null
+    ) === transfer.id;
   const pax = (transfer.adults ?? 0) + (transfer.children ?? 0);
   const canStart =
     transfer.status === "Assigned" || transfer.status === "Confirmed";
@@ -332,6 +353,24 @@ export default function DriverTransferCard({
       </p>
       {transfer.notes && (
         <p className={`mt-1 text-sm ${c.muted}`}>Note: {transfer.notes}</p>
+      )}
+
+      {inProgress && (
+        <p
+          className={`mt-3 flex items-center gap-2 text-xs font-medium ${
+            tracking ? (hero ? "text-teal-300" : "text-brand") : c.muted
+          }`}
+        >
+          <span
+            aria-hidden="true"
+            className={`h-2 w-2 rounded-full ${
+              tracking ? "animate-pulse bg-teal-400" : "bg-slate-400"
+            }`}
+          />
+          {tracking
+            ? "Location shared with dispatch"
+            : "Location not shared — open the Nautilus app"}
+        </p>
       )}
 
       {/* Quick actions */}

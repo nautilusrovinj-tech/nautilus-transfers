@@ -46,3 +46,8 @@ next-env.d.ts
 *.xls
 *.csv
 /npm
+
+# Android signing key (never commit)
+/android-signing/
+*.jks
+*.keystore

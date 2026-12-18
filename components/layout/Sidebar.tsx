@@ -158,7 +158,7 @@ export default function Sidebar() {
 
       {/* Mobile top bar */}
       <div className="lg:hidden">
-        <div className="fixed inset-x-0 top-0 z-40 flex h-16 items-center gap-3 bg-navy px-3">
+        <div className="fixed inset-x-0 top-0 z-40 flex h-[calc(4rem+env(safe-area-inset-top))] items-center gap-3 bg-navy px-3 pt-[env(safe-area-inset-top)]">
           <button
             type="button"
             onClick={() => setMobileOpen(true)}

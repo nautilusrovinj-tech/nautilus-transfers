@@ -10,6 +10,7 @@ import DispatchSummary from "@/components/dispatch/DispatchSummary";
 import RunSheet from "@/components/dispatch/RunSheet";
 import NeedsAttention from "@/components/dispatch/NeedsAttention";
 import DriverLoad from "@/components/dispatch/DriverLoad";
+import LiveMap from "@/components/dispatch/LiveMap";
 import TransferDialog from "@/components/transfers/TransferDialog";
 
 import { useTransfers } from "@/hooks/useTransfers";
@@ -144,6 +145,11 @@ export default function DispatchPage() {
   const conflicts = useMemo(
     () => findDriverConflicts(periodTransfers),
     [periodTransfers]
+  );
+
+  const inProgress = useMemo(
+    () => transfers.filter((t) => t.status === "In Progress"),
+    [transfers]
   );
 
   const partnerRequestCount = inPeriod.filter(isPartnerRequest).length;
@@ -313,6 +319,10 @@ export default function DispatchPage() {
         )}
 
         <DispatchSummary transfers={periodTransfers} />
+
+        {inProgress.length > 0 && (
+          <LiveMap transfers={inProgress} getDriverName={getDriverName} />
+        )}
 
         <div className="flex flex-col gap-5 xl:flex-row xl:items-start">
           {/* Run sheet */}

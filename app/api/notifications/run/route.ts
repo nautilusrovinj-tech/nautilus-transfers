@@ -139,6 +139,19 @@ export async function GET(request: NextRequest) {
     );
   }
 
+  // Location privacy: keep driver GPS points for 90 days only.
+  try {
+    const admin = createAdminClient();
+    const cutoff = new Date(Date.now() - 90 * 24 * 3600 * 1000).toISOString();
+    await admin.from("driver_locations").delete().lt("created_at", cutoff);
+    await admin
+      .from("transfer_tracks")
+      .update({ last_lat: null, last_lng: null })
+      .lt("last_at", cutoff);
+  } catch (error) {
+    console.error("Location cleanup failed:", error);
+  }
+
   try {
     const sent: string[] = [];
     const failed: string[] = [];
