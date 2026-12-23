@@ -4,7 +4,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { resolveRole } from "@/lib/auth/server-role";
 
 /** Pages anyone may open without signing in. */
-const PUBLIC_PATHS = ["/login"];
+const PUBLIC_PATHS = ["/login", "/install"];
 
 /** Back-office pages: dispatchers only. */
 const DISPATCHER_PATHS = [

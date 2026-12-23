@@ -15,6 +15,8 @@ jobs:
     runs-on: ubuntu-latest
     env:
       KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      SUPABASE_URL: https://qgtwaeheozbpvfmzgegf.supabase.co
+      SUPABASE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
 
     steps:
       - uses: actions/checkout@v4
@@ -61,3 +63,29 @@ jobs:
           name: nautilus-driver-${{ github.run_number }}
           path: nautilus-driver-${{ github.run_number }}.apk
           retention-days: 30
+
+      # Publish to Supabase Storage (public "apps" bucket) so drivers can
+      # download from https://nautilus-transfers.vercel.app/install
+      - name: Publish for drivers
+        if: env.SUPABASE_KEY != '' && env.KEYSTORE_B64 != ''
+        run: |
+          APK="nautilus-driver-${{ github.run_number }}.apk"
+          for name in "$APK" "nautilus-driver.apk"; do
+            curl --fail -sS -X POST "$SUPABASE_URL/storage/v1/object/apps/$name" \
+              -H "Authorization: Bearer $SUPABASE_KEY" \
+              -H "apikey: $SUPABASE_KEY" \
+              -H "x-upsert: true" \
+              -H "Cache-Control: no-cache" \
+              -H "Content-Type: application/vnd.android.package-archive" \
+              --data-binary @"$APK"
+          done
+          printf '{"version":"1.0.%s","build":%s,"file":"%s","builtAt":"%s"}' \
+            "${{ github.run_number }}" "${{ github.run_number }}" "$APK" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > version.json
+          curl --fail -sS -X POST "$SUPABASE_URL/storage/v1/object/apps/version.json" \
+            -H "Authorization: Bearer $SUPABASE_KEY" \
+            -H "apikey: $SUPABASE_KEY" \
+            -H "x-upsert: true" \
+            -H "Cache-Control: no-cache" \
+            -H "Content-Type: application/json" \
+            --data-binary @version.json
+          echo "Published build ${{ github.run_number }} to the apps bucket."
