@@ -72,6 +72,10 @@ export default async function InstallPage() {
             <li>
               Allow <b>notifications</b>. When you start your first transfer, allow location <b>&quot;All the time&quot;</b>.
             </li>
+            <li>
+              Settings › Apps › <b>Nautilus Driver</b> › Battery: choose <b>Unrestricted</b>, so Android doesn&apos;t stop location sharing while you drive.
+            </li>
+            <li>During a transfer, don&apos;t swipe the app away from recent apps. Using Google Maps or turning the screen off is fine.</li>
           </ol>
 
           <h2 className="mt-6 font-heading text-lg font-semibold">Kako instalirati</h2>
@@ -80,6 +84,8 @@ export default async function InstallPage() {
             <li>Ako Android pita, dopustite pregledniku <b>instalaciju nepoznatih aplikacija</b>, pa dodirnite <b>Instaliraj</b>.</li>
             <li>Otvorite <b>Nautilus Driver</b> i prijavite se svojim e-mailom i lozinkom.</li>
             <li>Dopustite <b>obavijesti</b>, a kod prvog transfera lokaciju <b>&quot;Uvijek dopusti&quot;</b>.</li>
+            <li>Postavke › Aplikacije › <b>Nautilus Driver</b> › Baterija: odaberite <b>Neograničeno</b>.</li>
+            <li>Tijekom transfera ne zatvarajte aplikaciju povlačenjem iz nedavnih aplikacija. Google Maps i ugašen ekran su u redu.</li>
           </ol>
 
           <p className="mt-6 rounded-xl bg-slate-100 p-3 text-xs text-slate-600">

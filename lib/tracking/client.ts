@@ -47,6 +47,12 @@ let webWatchId: number | null = null;
 let queue: Point[] = [];
 let flushTimer: ReturnType<typeof setInterval> | null = null;
 let sending = false;
+let lastFlushAt = 0;
+
+// Send from the location callback itself: Android pauses JavaScript timers
+// while the app is in the background (screen off, Google Maps in front),
+// but the background-location plugin keeps delivering positions.
+const SEND_EVERY_MS = 10_000;
 
 export function isNativeApp() {
   return typeof window !== "undefined" && Capacitor.isNativePlatform();
@@ -119,6 +125,7 @@ async function post(points: Point[]): Promise<{ ok: boolean; stop?: boolean }> {
 async function flush() {
   if (sending || !session || queue.length === 0) return;
   sending = true;
+  lastFlushAt = Date.now();
 
   const batch = queue.slice(0, 200);
 
@@ -140,6 +147,17 @@ async function flush() {
 function enqueue(p: Point) {
   queue.push(p);
   if (queue.length > MAX_QUEUE) queue = queue.slice(-MAX_QUEUE);
+
+  if (Date.now() - lastFlushAt >= SEND_EVERY_MS || queue.length >= 50) {
+    void flush();
+  }
+}
+
+// When the driver comes back to the app, send anything still waiting.
+if (typeof document !== "undefined") {
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") void flush();
+  });
 }
 
 async function startWatcher() {
