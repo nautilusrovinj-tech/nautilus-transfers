@@ -110,6 +110,9 @@ export default function LiveMap({ transfers, getDriverName }: Props) {
     void import("maplibre-gl").then((maplibregl) => {
       if (cancelled || !containerRef.current || mapRef.current) return;
 
+      // Load the tile worker from our own domain (see scripts/copy-maplibre-worker.mjs).
+      maplibregl.setWorkerUrl(`${window.location.origin}/maplibre/maplibre-gl-worker.js`);
+
       const map = new maplibregl.Map({
         container: containerRef.current,
         style: MAP_STYLE,
@@ -118,6 +121,7 @@ export default function LiveMap({ transfers, getDriverName }: Props) {
         attributionControl: { compact: true },
       });
       map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
+      map.on("error", (e) => console.warn("Live map:", e.error?.message ?? e));
       mapRef.current = map;
     });
 
